@@ -1,0 +1,45 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E8E8FB","edgeLabelBackground":"#fff","fontSize":"13px"}}}%%
+flowchart TD
+    classDef node  fill:#E8E8FB,stroke:#9090cc,color:#222,rx:8
+    classDef term  fill:#C8C8F0,stroke:#7070bb,color:#222,rx:20,font-weight:bold
+    classDef wait  fill:#F0F0FF,stroke:#aaaadd,color:#555,stroke-dasharray:4
+
+    ST([__start__]):::term --> SV
+
+    SV["supervisor_node
+    ────────────────
+    DB 폴링 (5초 주기)
+    대기 작업 수집
+    종료 신호 감지"]:::node
+
+    SV -->|stop_requested| EN([__end__]):::term
+    SV -->|"작업 없음"| WT
+    SV -->|"Mig 작업 Send"| DM
+    SV -->|"SQL 작업 Send"| SC
+    SV -->|"Tuning 작업 Send"| TA
+
+    DM["data_migration_agent
+    ────────────────
+    MigrationOrchestrator
+    1건씩 처리"]:::node
+
+    SC["sql_conversion_agent
+    ────────────────
+    TobeMultiAgentCoordinator
+    SQL 변환 + 검증"]:::node
+
+    TA["sql_tuning_agent
+    ────────────────
+    SqlTuningAgent
+    RAG 기반 튜닝"]:::node
+
+    DM & SC & TA --> WT
+
+    WT["wait_node
+    ────────────────
+    5초 대기
+    pause flag 감지
+    stop 신호 감지"]:::wait
+
+    WT -->|continue| SV
+    WT -->|stop| EN

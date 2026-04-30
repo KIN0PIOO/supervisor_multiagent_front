@@ -3,8 +3,9 @@ from pathlib import Path
 from typing import Any
 
 
-# sql_pipeline/prompts/ 디렉토리
-PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
+# config/prompts/ (project_root 기준)
+# agents/sql_pipeline/services/ → services → sql_pipeline → agents → root
+PROMPTS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "config" / "prompts"
 
 
 def load_prompt_template(filename: str) -> dict[str, Any]:

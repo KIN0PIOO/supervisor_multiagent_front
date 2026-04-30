@@ -19,7 +19,9 @@ from config.settings import (
 
 logger = logging.getLogger("migration_agent")
 
-_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "planner_prompt.json"
+# config/prompts/ (project_root 기준)
+# agents/planner/ → planner → agents → root
+_PROMPT_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "prompts" / "planner_prompt.json"
 
 
 # ── 플래너 결정 결과 ───────────────────────────────────────────────────────────

@@ -1,0 +1,31 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	fetch_ddl(fetch_ddl)
+	check_dependency(check_dependency)
+	generate(generate)
+	execute(execute)
+	verify(verify)
+	finalize(finalize)
+	llm_retry_wait(llm_retry_wait)
+	biz_retry_prepare(biz_retry_prepare)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> fetch_ddl;
+	biz_retry_prepare --> generate;
+	fetch_ddl --> check_dependency;
+	finalize --> __end__;
+	llm_retry_wait --> generate;
+	check_dependency -.-> generate;
+	check_dependency -.-> finalize;
+	check_dependency -. &nbsp;execute&nbsp; .-> generate;
+	generate -.-> execute;
+	generate -.-> llm_retry_wait;
+	generate -.-> finalize;
+	execute -.-> verify;
+	execute -. &nbsp;generate&nbsp; .-> biz_retry_prepare;
+	execute -.-> finalize;
+	verify -.-> finalize;
+	verify -. &nbsp;generate&nbsp; .-> biz_retry_prepare;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

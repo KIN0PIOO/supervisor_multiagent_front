@@ -1,0 +1,90 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#fff","edgeLabelBackground":"#fff","fontSize":"14px"}}}%%
+flowchart LR
+    classDef term  fill:#FDDAB0,stroke:#e0956a,color:#333,font-weight:bold
+    classDef proc  fill:#ffffff,stroke:#555,color:#111
+    classDef agent fill:#EEF0FB,stroke:#8888cc,color:#111
+    classDef diam  fill:#ffffff,stroke:#555
+
+    START([배치 시작]):::term --> S1
+
+    S1["**1** | 스케줄러
+    작업 대상 유무 확인
+    ─────────────
+    • 작업유무 = Y
+    • 사용유무 = Y"]:::proc --> D1
+
+    D1{카운트 > 0?}:::diam
+    D1 -->|no| BEND([배치 종료]):::term
+    D1 -->|yes| S2
+
+    S2["**2** | 입력값 조회
+    Mapping Rule 조회
+    ─────────────
+    DDL / 매핑 컬럼 / 의존성
+    프롬프트 컨텍스트 구성"]:::proc
+
+    S2 --> MIG_BLOCK & SQL_BLOCK & TUNE_BLOCK
+
+    subgraph MIG_BLOCK["Data Migration Agent"]
+        direction TB
+        M3["**3** | 이관 SQL
+        LLM → SQL 생성 및 실행
+        ──────────────────
+        INSERT INTO target
+        SELECT ... FROM source"]:::agent
+        M4["**4** | 검증 SQL
+        검증 실행
+        ──────────────────
+        UNION ALL COUNT 비교"]:::agent
+        DM{Loop END?}:::diam
+        M5["**5** | 결과 입력
+        Status / LOG
+        DB 저장"]:::agent
+
+        M3 --> M4 --> DM
+        DM -->|"no (재시도)
+        max 3회"| M3
+        DM -->|yes| M5
+    end
+
+    subgraph SQL_BLOCK["SQL Conversion Agent"]
+        direction TB
+        Q3["**3** | TO-BE SQL 생성
+        MyBatis → Oracle SQL
+        ──────────────────
+        LLM + 매핑룰 기반 변환"]:::agent
+        Q4["**4** | 건수 검증
+        FROM vs TO-BE 비교
+        ──────────────────
+        UNION ALL SELECT"]:::agent
+        DQ{Loop END?}:::diam
+        Q5["**5** | 결과 저장
+        TO_SQL_TEXT / LOG
+        DB 저장"]:::agent
+
+        Q3 --> Q4 --> DQ
+        DQ -->|no| Q3
+        DQ -->|yes| Q5
+    end
+
+    subgraph TUNE_BLOCK["SQL Tuning Agent"]
+        direction TB
+        T3["**3** | RAG 튜닝
+        룰 검색 + LLM 적용
+        ──────────────────
+        FAISS / Token 검색"]:::agent
+        T4["**4** | 최종 검증
+        TUNED_TEST 실행
+        ──────────────────
+        건수 비교"]:::agent
+        DT{Loop END?}:::diam
+        T5["**5** | 결과 저장
+        TUNED_SQL / TUNED_TEST
+        DB 저장"]:::agent
+
+        T3 --> T4 --> DT
+        DT -->|no| T3
+        DT -->|yes| T5
+    end
+
+    M5 & Q5 & T5 --> START

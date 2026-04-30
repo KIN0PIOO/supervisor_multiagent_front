@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(python tools/create_sql_rules_table.py)",
+      "Bash(python tools/generate_diagrams.py)",
+      "Bash(mkdir -p \"C:\\\\Users\\\\11827\\\\Desktop\\\\Supervisor-main-migrationagent-main\\\\agents\\\\planner\\\\prompts\")",
+      "Bash(mkdir -p \"C:\\\\Users\\\\11827\\\\Desktop\\\\Supervisor-main-migrationagent-main\\\\config\")"
+    ]
+  }
+}

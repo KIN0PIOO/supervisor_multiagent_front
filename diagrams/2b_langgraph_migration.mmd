@@ -1,0 +1,67 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#E8E8FB","edgeLabelBackground":"#fff","fontSize":"13px"}}}%%
+flowchart TD
+    classDef node  fill:#E8E8FB,stroke:#9090cc,color:#222
+    classDef term  fill:#C8C8F0,stroke:#7070bb,color:#222,font-weight:bold
+    classDef retry fill:#FFF0E0,stroke:#ccaa66,color:#333,stroke-dasharray:4
+
+    ST([__start__]):::term --> FD
+
+    FD["fetch_ddl
+    ────────────────
+    소스 DDL 조회
+    타겟 DDL 조회
+    (ALL_TAB_COLUMNS)"]:::node --> CD
+
+    CD["check_dependency
+    ────────────────
+    선행 작업 상태 확인
+    PRIORITY 기준"]:::node
+
+    CD -->|READY| GN
+    CD -->|DEPENDENCY_FAIL| FN
+
+    GN["generate
+    ────────────────
+    LLM 호출
+    migration_sql 생성
+    verification_sql 생성"]:::node
+
+    GN -->|SQL 생성 성공| EX
+    GN -->|LLM 오류| LW
+    GN -->|재시도 초과| FN
+
+    LW["llm_retry_wait
+    ────────────────
+    1초 대기
+    retry_count +1"]:::retry --> GN
+
+    EX["execute
+    ────────────────
+    INSERT 실행
+    COMMIT"]:::node
+
+    EX -->|실행 성공| VF
+    EX -->|DBSqlError| BR
+
+    VF["verify
+    ────────────────
+    UNION ALL COUNT 비교
+    DIFF = 0 확인"]:::node
+
+    VF -->|"DIFF = 0 (PASS)"| FN
+    VF -->|"DIFF ≠ 0 (FAIL)"| BR
+
+    BR["biz_retry_prepare
+    ────────────────
+    로그 기록
+    TRUNCATE target
+    db_attempts +1
+    1초 대기"]:::retry --> GN
+
+    FN["finalize
+    ────────────────
+    STATUS 업데이트
+    (PASS/FAIL/SKIP)
+    elapsed 기록"]:::node --> EN
+
+    EN([__end__]):::term

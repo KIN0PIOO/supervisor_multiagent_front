@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
-PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
+# config/prompts/ (project_root 기준)
+# agents/data_migration/agent/ → agent → data_migration → agents → root
+PROMPTS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "config" / "prompts"
 
 
 def _load(filename: str) -> dict:
