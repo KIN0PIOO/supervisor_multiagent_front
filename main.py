@@ -40,14 +40,14 @@ else:
     print(f"ERROR: {ENV_PATH} 파일을 찾을 수 없습니다. 실행을 중단합니다.")
     sys.exit(1)
 
-from agents.supervisor.agent import SupervisorAgent
-from tools.init_db import run_all_checks
+from server.agents.supervisor.agent import SupervisorAgent
+
 
 def startup_check():
     """실행 전 DB 및 LLM 연결 상태를 점검합니다."""
     print("\n[Startup] 연결 상태를 점검 중...")
     try:
-        from tools.init_db import check_oracle_connection, check_llm_connection, check_tables
+        from scripts.init_db import check_oracle_connection, check_llm_connection, check_tables
         checks = [
             check_oracle_connection(),
             check_llm_connection(),
